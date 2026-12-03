@@ -1,7 +1,7 @@
 # Taming Runaway Small Language Model Agents with Wonderful State Machines
 **Bounded Autonomy, Maieutic Orthogonal Guardians, and Neuro-Symbolic Governance**
 
-**Author:** Alessandra  
+**Author:** Alessandra Bagnato, Softeam (Docaposte Groupe)
 **Date:** December 2026  
 
 ---
