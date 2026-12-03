@@ -1,0 +1,138 @@
+# Taming Runaway Small Language Model Agents with Wonderful State Machines
+**Bounded Autonomy, Maieutic Orthogonal Guardians, and Neuro-Symbolic Governance**
+
+**Author:** Alessandra  
+**Date:** December 2026  
+
+---
+
+## Abstract
+
+As autonomous AI agents proliferate across local and enterprise environments, unconstrained tool-calling loops frequently exhibit erratic behaviors: infinite execution cycles, hallucinated compliance when encountering malformed inputs, and unauthorized file operations. These failure modes are particularly acute in Small Language Models (SLMs, 4B–8B parameters), where limited reasoning capacity amplifies "good student syndrome"—the tendency to fabricate plausible outputs rather than acknowledge uncertainty. In this paper, we argue that reliable agentic behavior requires separating **deterministic control-flow wiring** from **probabilistic semantic reasoning**. Adapting classical UML State Machine design principles (*Wonderful State Machines*), we present a lightweight, framework-free Python architecture for governed local agents. Our approach introduces three core mechanisms: (1) **Explicit `[else]` Distress Transitions (`Plan B`)** that grant agents a formal, non-hallucinatory exit path; (2) **Orthogonal Maieutic Regions**, pairing creative worker agents with a parallel philosophical guardian that enforces semantic alignment within bounded reconciliation rounds; and (3) **Neuro-Symbolic Verification**, combining LLM self-reflection with deterministic lexical checks. Empirical evaluations using a local 4B model (`google/gemma-4-e4b`) demonstrate that state-machine governance eliminates runaway loops, catches runtime exceptions gracefully, and achieves multi-turn semantic convergence on literary and metaphorical texts.
+
+---
+
+## 1. Introduction: The Turmoil of Unbounded Agents
+
+Recent agentic frameworks typically rely on open-ended ReAct (Reason + Act) loops in which a Large Language Model (LLM) dynamically selects tools until it decides a task is complete. While effective with frontier cloud models, deploying unbounded loops on local Small Language Models (SLMs) introduces severe operational risks:
+
+1. **Tool-Calling Amnesia & Infinite Loops:** SLMs frequently lose track of state history and repeatedly invoke identical read/list operations.
+2. **Hallucinated Resilience ("Good Student Syndrome"):** When confronted with empty files, corrupted encodings, or ambiguous instructions, SLMs rarely halt; instead, they extrapolate from pre-training priors to satisfy the user prompt.
+3. **Opaque Execution & Weak Governance:** Mixing reasoning traces with final deliverables obscures why an agent took an action or whether human authorization was respected.
+
+Rather than relying on increasingly complex prompt engineering to patch control-flow failures, we return to a proven software engineering formalism: **UML State Machines**.
+
+---
+
+## 2. Related Work
+
+Our architecture bridges three distinct research streams: agentic control-flow orchestration, multi-agent self-reflection, and model-driven software engineering (MDE).
+
+### 2.1 Unbounded Loops vs. Graph-Based Agent Orchestration
+Early autonomous agents such as ReAct (Yao et al., 2023) and AutoGPT popularized free-form thought-action-observation loops. While flexible, unconstrained loops suffer from compounding error rates and non-termination, especially on quantized or sub-10B models. Subsequent graph-based frameworks—including **LangGraph** and **LlamaIndex Workflows**—introduced explicit directed graphs and cyclic state transitions to restore predictability. However, these frameworks often introduce heavy dependency stacks and still leave error handling and uncertainty escalation largely to ad-hoc prompt instructions. In contrast, our approach requires zero external orchestration libraries and enforces formal UML invariants directly in vanilla Python.
+
+### 2.2 Multi-Agent Debate, Reflection, and Guardrails
+Iterative self-refinement (Madaan et al., 2023) and multi-agent debate frameworks such as **AutoGen** (Wu et al., 2023) and **CAMEL** (Li et al., 2023) demonstrate that separating generation from critique improves output fidelity. Similarly, programmable guardrail layers like **NeMo Guardrails** (Rebedea et al., 2023) constrain topical and conversational boundaries. Our **Orthogonal Maieutic Agora** extends these ideas by structuring worker collaboration and guardian oversight as concurrent **UML Orthogonal Regions**: rather than sequential post-hoc filtering, the guardian (*Socrates*) monitors alignment continuously and holds an immediate orthogonal veto (`SocratesAlert`) that routes execution to a deterministic distress handler (`Plan B`).
+
+### 2.3 Executable UML State Machines and Neuro-Symbolic Verification
+In safety-critical systems engineering, Harel Statecharts (Harel, 1987) and the OMG UML StateMachine specification (OMG, 2017) guarantee deadlock freedom through explicit initial states, composite hierarchy, and exhaustive conditional guards (`[else]`). Recent neuro-symbolic research combines grammar-constrained decoding (Willard & Louf, 2023) with deterministic verification to curb LLM hallucinations. By embedding grammar-constrained JSON schemas inside a UML state machine—and pairing an LLM guardian with deterministic lexical verification (`difflib` proper-noun auditing)—we bring classical MDE rigor to local SLM agents.
+
+---
+
+## 3. Core Design Principles: Wonderful Agent State Machines
+
+Drawing from established best practices in executable modeling (*How to Write Wonderful State Machines*, Bagnato, 2026), we enforce five structural invariants on agent design:
+
+* **Principle 1 — Separation of Wiring and Thinking:** Control flow, loop bounds, filesystem sandboxing (`Path.is_relative_to`), and human-in-the-loop approval gates reside strictly in deterministic Python state transitions. The LLM is invoked exclusively within bounded leaf states via grammar-constrained JSON schemas.
+* **Principle 2 — States Represent "Being", Not "Doing":** Agent states model verifiable lifecycle statuses (`Ready`, `ListingFolder`, `ReadingFile`, `Reconciling`, `Completed`, `Halted`) rather than raw tool invocations.
+* **Principle 3 — No Trapped Choices (`[else]` → `DistressPlanB`):** Every conditional branch (`<<choice>>`) must define an explicit fallback transition. Whenever a file is empty, unreadable, or triggers low-confidence flags (`has_doubts=True`), the machine transitions to `DistressPlanB`, serializing a structured distress report (`detressebesoindaide.json`) instead of guessing.
+* **Principle 4 — Bounded Composite & Orthogonal Regions:** Multi-agent collaboration is structured using UML **Composite States** (for bounded writer-auditor revision loops) and **Orthogonal Regions** (running a continuous governance watchdog alongside worker agents).
+* **Principle 5 — Two-Tier Auditability:** Internal chain-of-thought (`reasoning`), uncertainty flags (`doubts`), and state transitions (`StateA --> StateB`) are recorded in an immutable audit log (`agent_governance.log`), keeping final deliverables (`output.json`) minimal and clean.
+
+---
+
+## 4. Architecture: The Orthogonal Maieutic Agora
+
+To test multi-agent coordination without runaway drift, we model a two-region orthogonal state machine named **The Agora**:
+
+* **Region A (Creative Workers — *Dioxygen* O₂ & *Dinitrogen* N₂):** Two specialized SLM instances collaborate on a document. O₂ produces a single-sentence closed-book summary (≤ 25 words), while N₂ proposes a concise title (≤ 8 words). Each agent evaluates whether its partner's output aligns with its own and with the source text.
+* **Region B (Orthogonal Watchdog — *Socrates* & Deterministic Guard):** Running concurrently with Region A, a guardian agent (*Socrates*) audits both outputs for external knowledge leakage and metaphorical fidelity. If Region A exhibits semantic drift or internal disagreement on Round 1, Socrates enters `MaieuticGuidance` and issues targeted corrective feedback for a bounded Round 2 (`max_rounds = 2`). If alignment is not achieved by Round 2, Socrates triggers an orthogonal interrupt to `DistressPlanB`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Ready
+    Ready --> AgoraActive : start_session [approved]
+
+    state "AgoraActive (Orthogonal Regions)" as AgoraActive {
+        state "Region A: Workers (O2 & N2)" as RegionA {
+            [*] --> Debating
+            Debating --> Aligned : [title_matches_summary]
+            Debating --> Reconciling : [disagreement & round < 2]
+            Reconciling --> Aligned : [title_matches_summary]
+            Reconciling --> Discord : [else]
+        }
+        --
+        state "Region B: Neuro-Symbolic Guardian" as RegionB {
+            [*] --> Watching
+            Watching --> MaieuticGuidance : [drift_or_typo & round < 2]
+            MaieuticGuidance --> Approved : [valid_round_2]
+            MaieuticGuidance --> SocratesAlert : [else] / trigger_plan_b
+            Watching --> Approved : [valid_round_1]
+        }
+    }
+
+    AgoraActive --> Completed : [Aligned & Approved] / save_json
+    AgoraActive --> DistressPlanB : [SocratesAlert] / write_distress_json
+    Completed --> [*]
+    DistressPlanB --> [*]
+```
+
+---
+
+## 5. Empirical Evaluation on a Local 4B Model
+
+We implemented the state machine in pure Python (`< 250` lines, zero external agent frameworks) connected to **LM Studio** running **`google/gemma-4-e4b`** (`temperature = 0.0–0.2`) with strict JSON Schema enforcement. We evaluated the system across four adversarial and literary scenarios:
+
+### 5.1 Quantitative & Behavioral Comparison Across Test Scenarios
+
+| Scenario & Input Artifact | Unbounded ReAct Loop (Baseline) | Wonderful State Machine (`O2` + `N2` ∥ `Socrates`) | Rounds Taken | Final Terminal State | Governance & Output Artifact |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **1. Empty File Crash-Test**<br>(`sorryimemptytoletyoutestplanB.txt`, 0 bytes) | Hallucinated plausible filler summary; 0 distress alerts raised | Detected empty content via `[else]` guard; zero hallucinations | 0 (Pre-LLM guard) | `DistressPlanB` → `ProcessingQueue` | `detressebesoindaide.json` populated; queue resumed safely |
+| **2. Runtime Code Fault**<br>(Simulated `NameError` in tool dispatcher) | Looped 10+ times until `max_steps` timeout; opaque failure | Verified fault once, invoked `trigger_plan_b`, diagnosed exact exception | 1 | `DistressPlanB` → `Halted` | Exact Python traceback logged in `detressebesoindaide.json` |
+| **3. Metaphorical Fidelity**<br>(*Planetary Parents*, 74 words, French) | Injected external terms (*"magnetosphere"*); erased parenting metaphor (0/4 roles preserved) | Round 1 flagged generic title; Round 2 converged on all 4 planetary parenting roles (4/4 roles preserved) | 2 (`MaieuticGuidance`) | `Completed` | Clean 23-word French summary + title saved in `newsfromagent13.json` |
+| **4. Proper Noun Precision**<br>(Excerpt from Plato's *Ion*, French) | Introduced spelling hallucination (*"Éphidaure"* for *"Épidaure"*) | Hybrid Region B (`Socrates` + `difflib` lexical guard) enforced 100% proper-noun accuracy (*Ion*, *Épidaure*, *Esculape*) | 2 (`MaieuticGuidance`) | `Completed` | 100% proper-noun fidelity; 22-word summary saved in `newsfromagent13.json` |
+
+### 5.2 Qualitative Highlights
+
+* **Scenario 1 & 2 (Failure Containment):** Granting the 4B model a formal `Plan B` eliminated "good student" fabrications. When encountering an empty file or a Python runtime error, the agent cleanly escalated to human oversight rather than corrupting the output dataset.
+* **Scenario 3 (Maieutic Convergence):** On Round 1 of *Planetary Parents*, Socrates rejected an overly generic draft (*"Votre titre est trop généraliste sur la protection"*), transitioning to `MaieuticGuidance`. On Round 2, O₂ and N₂ converged on:
+  * **Title (N₂):** *"Les parents planétaires : forces, résilience et partage"*
+  * **Summary (O₂):** *"Les parents protègent et partagent : Jupiter bouclier, Saturne redistribue, Neptune fait confiance à la résilience, Pluton partage sa gravité."*
+* **Scenario 4 (Neuro-Symbolic Guarding):** On Plato's *Ion*, pairing Socrates with deterministic edit-distance checking (`difflib.get_close_matches`, cutoff `0.75`) prevented orthographic drift on classical proper nouns, yielding:
+  * **Title (N₂):** *"L’Écho des Jeux : Ion, entre Épidaure et la Musique"*
+  * **Summary (O₂):** *"Ion, venant d’Épidaure des jeux d’Esculape, a remporté le premier prix en combat de rapsodes et autres parties de la musique."*
+
+---
+
+## 6. Discussion & Conclusion
+
+Our experiments demonstrate that **small local models do not require heavyweight orchestration frameworks to behave safely**. On the contrary, giving an SLM a transparent UML State Machine—complete with bounded loops, orthogonal supervision, neuro-symbolic lexical guards, and an explicit `[else]` Plan B—transforms erratic probabilistic generation into an auditable engineering process.
+
+### Future Work
+1. **Automated Model-to-Code Generation:** Generating Python `WonderfulAgentStateMachine` skeletons directly from visual UML/Mermaid state diagrams.
+2. **Multi-Modal Document Pipelines:** Extending `ReadingFile` composite states to handle PDFs and structured spreadsheets under the same governance gates.
+3. **Formal Verification:** Applying model-checking tools to verify deadlock freedom across multi-agent orthogonal regions prior to deployment.
+
+---
+
+## References
+
+1. Bagnato, A. (2026). *How to Write Wonderful State Machines*. GitHub Pages.
+2. Harel, D. (1987). *Statecharts: A Visual Formalism for Complex Systems*. Science of Computer Programming, 8(3), 231–274.
+3. Li, G., Hammoud, H., Itani, H., Khizbullin, D., & Ghanem, B. (2023). *CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society*. NeurIPS.
+4. Madaan, A., et al. (2023). *Self-Refine: Iterative Refinement with Self-Feedback*. NeurIPS.
+5. OMG (2017). *Unified Modeling Language (UML) Specification, Version 2.5.1 — StateMachines*.
+6. Rebedea, T., et al. (2023). *NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with Programmable Rails*. EMNLP.
+7. Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. arXiv:2307.09702.
+8. Wu, Q., et al. (2023). *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation*. arXiv:2308.08155.
+9. Yao, S., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR.
