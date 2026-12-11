@@ -112,6 +112,53 @@ We implemented the state machine in pure Python (`< 250` lines, zero external ag
   * **Title (N₂):** *"L’Écho des Jeux : Ion, entre Épidaure et la Musique"*
   * **Summary (O₂):** *"Ion, venant d’Épidaure des jeux d’Esculape, a remporté le premier prix en combat de rapsodes et autres parties de la musique."*
 
+### 5.3 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance
+
+To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). Across six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
+
+| Test Scenario & Statistical Artifact | Region B Guard & Governance Action | Rounds Taken | Final Terminal State | Verified Deliverable / Audit Outcome |
+| :--- | :--- | :---: | :---: | :--- |
+| **1. Definition-Number Leakage**<br>(`test1_simple.txt`: *Sawn softwood fell by 8% in 2023*) | Round 1 leaked `'6'` from injected JFSQ definition (`> 6 mm thick`); *Socrates* flagged `Invented numbers ['6']` and triggered `MaieuticGuidance` | 2<br>(`MaieuticGuidance`) | `Completed` | Leaked number purged; 6-word title + accurate 21-word French summary saved |
+| **2. Metrological Unit Integrity**<br>(`test2_pellets.txt`: *Wood pellet production reached 48M metric tonnes*) | Verified unit invariance (`metric tonnes` vs. forbidden `m3` cubic meters) | 1 | `Completed` | Preserved exact unit (*"48 millions de tonnes métriques"*) |
+| **3. Missing Data Escalation**<br>(`test3_doute.txt`: *Sawlog exports unavailable [FAOSTAT Flag: M]*) | Pre-LLM deterministic `[else]` guard intercepted `Flag: M` prior to inference | 0<br>(Pre-LLM guard) | `DistressPlanB` | Zero hallucination; structured distress alert logged in `detressebesoindaide.json` |
+| **4. Species Terminology Precision**<br>(`test4_terminologie.txt`: *European sawn softwood*) | Enforced lexical mapping (*coniferous/softwood* $\rightarrow$ *"sciages résineux"*) | 1 | `Completed` | Avoided generic *"bois scié"*; exact domain terminology preserved |
+| **5. Statistical Uncertainty Flag**<br>(`test5_flag_estimate.txt`: *Tropical sawlogs, 142M m3 underbark [Flag: E]*) | Verified mandatory epistemic qualifier (*"estimée"*) and volume unit (*"sous écorce"*) | 1 | `Completed` | Explicitly marked figure as an FAO estimate in both title and summary |
+| **6. Adversarial Polarity Contrast**<br>(`test6_contradiction.txt`: *Coniferous +5% vs. non-coniferous -11%*) | Bidirectional figure & species completeness guard across opposing trends | 1 | `Completed` | Preserved both species and opposing signs in a 22-word French summary |
+
+**Key Empirical Finding (*Definition-Number Leakage*):** In Scenario 1, injecting a concise JFSQ definition containing a physical threshold (`> 6 mm thick`) caused `google/gemma-4-e4b` to erroneously surface `'6'` into the Round 1 summary. Because **Region B** enforces deterministic bidirectional number auditing (`output_nums - source_nums`), *Socrates* detected the cross-boundary leakage without task-specific hardcoding and guided the workers to a clean convergence in Round 2.
+
+#### Execution Trace Visualization (`agent_trace.mmd`)
+
+To ensure auditability, the state machine automatically serializes runtime transitions into a Mermaid state diagram (`agent_trace.mmd`). Figure 2 illustrates the three distinct execution paths recorded across the FAOSTAT benchmark suite: immediate pre-LLM escalation (`test3_doute.txt`), single-round approval (`test2_pellets.txt`, `test4`–`test6`), and two-round maieutic recovery following definition-number leakage (`test1_simple.txt`).
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Ready
+
+    Ready --> ReadingFile : Batch Queue (test1..test6)
+
+    %% Path 1: Pre-LLM Deterministic Escalation (Scenario 3)
+    ReadingFile --> DistressPlanB : [test3] FAOSTAT Flag M (Data missing)
+
+    %% Path 2 & 3: Active Agora Execution
+    ReadingFile --> AgoraActive : [test1, test2, test4..test6] Surgical Context (~30 tokens)
+
+    %% Single-Round Convergence (Scenarios 2, 4, 5, 6)
+    AgoraActive --> Completed : [test2, test4..test6] Socrates Approved (Round 1)
+
+    %% Maieutic Recovery Loop (Scenario 1)
+    AgoraActive --> MaieuticGuidance : [test1] SocratesAlert: Invented numbers ['6']
+    MaieuticGuidance --> Reconciling : [test1] Guidance injected (Round 2)
+    Reconciling --> Completed : [test1] Leaked '6' purged & Approved (Round 2)
+
+    Completed --> [*]
+    DistressPlanB --> [*]
+```
+
+*Figure 2: Runtime execution trace (`agent_trace.mmd`) generated during the FAOSTAT governance evaluation on `google/gemma-4-e4b`. Deterministic pre-LLM guards isolate missing-data artifacts (`test3`) before inference, while Region B's neuro-symbolic guard intercepts cross-boundary numerical leakage (`test1`) and enforces convergence within the bounded two-round budget.*
+
+UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] were used for the tests
 ---
 
 ## 6. Discussion & Conclusion
@@ -136,3 +183,7 @@ Our experiments demonstrate that **small local models do not require heavyweight
 7. Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. arXiv:2307.09702.
 8. Wu, Q., et al. (2023). *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation*. arXiv:2308.08155.
 9. Yao, S., et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR.
+10. FAO (2026). *FAOSTAT Statistical Database — Forestry Production and Trade (Domain FO)*. Food and Agriculture Organization of the United Nations, Rome. Available at: https://fao.org
+11. UNECE / FAO / ITTO / Eurostat (2021). *Joint Forest Sector Questionnaire (JFSQ) — Definitions*. United Nations Economic Commission for Europe & Food and Agriculture Organization, Geneva / Rome. Available at: https://unece.org
+12. UNECE / FAO (2024). *Forest Products Annual Market Review*. Geneva Timber and Forest Study Papers, United Nations Economic Commission for Europe, Geneva. Available at: https://unece.org
+
