@@ -163,7 +163,7 @@ UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), 
 
 ## 6. Discussion & Conclusion
 
-Our experiments demonstrate that **small local models do not require heavyweight orchestration frameworks to behave safely**. On the contrary, giving an SLM a transparent UML State Machine—complete with bounded loops, orthogonal supervision, neuro-symbolic lexical guards, and an explicit `[else]` Plan B—transforms erratic probabilistic generation into an auditable engineering process.
+Our experiments demonstrate that local 4B models do not need heavy orchestration frameworks to run reliably. Instead, pairing a compact state machine with bounded rounds, neuro-symbolic guards, and an explicit fallback path turns unpredictable text generation into a traceable workflow. Furthermore, our FAOSTAT forestry evaluation confirms that injecting minimal glossary snippets (~30 tokens) combined with deterministic numerical and unit auditing prevents cross-boundary leakage and handles missing or estimated statistics safely without saturating small context windows.
 
 ### Future Work
 1. **Automated Model-to-Code Generation:** Generating Python `WonderfulAgentStateMachine` skeletons directly from visual UML/Mermaid state diagrams.
