@@ -126,6 +126,34 @@ To evaluate whether decoupling agent roles eliminates self-confirmation bias wit
 
 
 Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] 
+#### Execution Trace Visualization (`agent_trace.mmd`)
+
+Figure 2 illustrates the runtime execution paths recorded by `orthogonal_agora_machine.py` across the six zero-context FAOSTAT artifacts (`test1`–`test6`). Single-round approvals (`test2`, `test3`) exit directly after *Socrates*' initial audit, whereas semantic, causal, or terminological drifts (`test1`, `test4`, `test5`, `test6`) enter `RECONCILING` and converge cleanly on Round 2.
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> READY
+
+    READY --> READING_FILE : Batch Queue (test1..test6)
+    READING_FILE --> DEBATING : Region A (O2 & N2) + Region B (Socrates)
+
+    %% Round 1 Worker Generation
+    DEBATING --> MAIEUTIC_GUIDANCE : [test1..test6] Round 1 Drafts (O2 + N2)
+
+    %% Path 1: Direct Round 1 Approval (test2, test3)
+    MAIEUTIC_GUIDANCE --> COMPLETED : [test2, test3] Socrates Approved (Round 1)
+
+    %% Path 2: Two-Round Maieutic Reconciliation (test1, test4, test5, test6)
+    MAIEUTIC_GUIDANCE --> RECONCILING : [test1, test4, test5, test6] Socrates Mentors (O2 & N2)
+    RECONCILING --> MAIEUTIC_GUIDANCE : [test1, test4, test5, test6] Round 2 Revised Drafts
+    MAIEUTIC_GUIDANCE --> COMPLETED : [test1, test4, test5, test6] Socrates Approved (Round 2)
+
+    COMPLETED --> [*]
+```
+
+*Figure 2: Runtime execution trace (`agent_trace.mmd`) from the zero-context three-schema evaluation on `google/gemma-4-e4b`. Direct Round 1 convergence handles explicit unit and missing-data files (`test2`, `test3`), while bounded Round 2 reconciliation resolves oxymorons, causal phrasing, and species hallucinations (`test1`, `test4`–`test6`).*
+
 
 ### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with Added Context
 
