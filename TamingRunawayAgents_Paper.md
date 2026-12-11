@@ -112,9 +112,7 @@ We implemented the state machine in pure Python (`< 250` lines, zero external ag
   * **Title (N₂):** *"L’Écho des Jeux : Ion, entre Épidaure et la Musique"*
   * **Summary (O₂):** *"Ion, venant d’Épidaure des jeux d’Esculape, a remporté le premier prix en combat de rapsodes et autres parties de la musique."*
 
-### 5.3 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance
 
-To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). Across six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
 
 ### 5.3 Domain-Specific Case Study: Zero-Context Multi-Agent FAOSTAT Governance
 
@@ -126,6 +124,12 @@ To evaluate whether decoupling agent roles eliminates self-confirmation bias wit
 * **4. Strict Source Grounding vs. Unexplained Flags (`test5_flag_estimate.txt`):** On Round 1, `O₂` wrote *"estimated by FAOSTAT"*, which *Socrates*—operating without an external JFSQ glossary—treated as ungrounded metadata and pruned on Round 2 (*"is reported at 142 million m3 underbark"*). This highlights why pairing separated schemas with ~30-token surgical glossary snippets is vital when preserving statistical qualifiers (`Flag: E`).
 * **5. Species & Product Hallucination Interception (`test6_contradiction.txt`):** On Round 1, `N₂` over-specialized *coniferous* into *"Pine"*, assumed *"Hardwood"*, and hallucinated *"Sawdust Trends"* instead of *sawnwood*. *Socrates* caught all three drifts and guided `N₂` to an exact, contrast-preserving title on Round 2 (*"Coniferous Gains, Non-Coniferous Losses in Exports"*).
 
+
+Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] w 
+
+### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with added context
+
+To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). Across six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
 | Test Scenario & Statistical Artifact | Region B Guard & Governance Action | Rounds Taken | Final Terminal State | Verified Deliverable / Audit Outcome |
 | :--- | :--- | :---: | :---: | :--- |
 | **1. Definition-Number Leakage**<br>(`test1_simple.txt`: *Sawn softwood fell by 8% in 2023*) | Round 1 leaked `'6'` from injected JFSQ definition (`> 6 mm thick`); *Socrates* flagged `Invented numbers ['6']` and triggered `MaieuticGuidance` | 2<br>(`MaieuticGuidance`) | `Completed` | Leaked number purged; 6-word title + accurate 21-word French summary saved |
@@ -192,7 +196,6 @@ stateDiagram-v2
 
 *Figure 2: Runtime execution trace (`agent_trace.mmd`) generated during the FAOSTAT governance evaluation on `google/gemma-4-e4b`. Deterministic pre-LLM guards isolate missing-data artifacts (`test3`) before inference, while Region B's neuro-symbolic guard intercepts cross-boundary numerical leakage (`test1`) and enforces convergence within the bounded two-round budget.*
 
-UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] were used for the tests
 ---
 
 ## 6. Discussion & Conclusion
