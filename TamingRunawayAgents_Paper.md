@@ -155,6 +155,8 @@ stateDiagram-v2
 
 *Figure 2: Runtime execution trace (`agent_trace.mmd`) from the zero-context three-schema evaluation on `google/gemma-4-e4b`. Direct Round 1 convergence handles explicit unit and missing-data files (`test2`, `test3`), while bounded Round 2 reconciliation resolves oxymorons, causal phrasing, and species hallucinations (`test1`, `test4`–`test6`).*
 
+ 
+
 
 ### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with Added Context
 
