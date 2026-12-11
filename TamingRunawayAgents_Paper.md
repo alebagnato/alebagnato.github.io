@@ -253,7 +253,14 @@ Every observation in FAOSTAT carries a standardized **SDMX Observation Status Fl
 
 ## 6. Discussion & Conclusion
 
-Our experiments demonstrate that local 4B models do not need heavy orchestration frameworks to run reliably. Instead, pairing a compact state machine with bounded rounds, neuro-symbolic guards, and an explicit fallback path turns unpredictable text generation into a traceable workflow. Furthermore, our FAOSTAT forestry evaluation confirms that injecting minimal glossary snippets (~30 tokens) combined with deterministic numerical and unit auditing prevents cross-boundary leakage and handles missing or estimated statistics safely without saturating small context windows.
+Our experiments demonstrate that local 4B models do not need heavy orchestration frameworks to run reliably. Instead, pairing a compact state machine with bounded rounds, neuro-symbolic guards, and an explicit fallback path turns unpredictable text generation into a traceable workflow. 
+
+Furthermore, our FAOSTAT forestry evaluation confirms that injecting minimal glossary snippets (~30 tokens) combined with deterministic numerical and unit auditing prevents cross-boundary leakage and handles missing or estimated statistics safely without saturating small context windows.
+
+## 6. Discussion & Conclusion
+
+Our experiments show that local 4B models can run reliably without heavy orchestration layers when guided by bounded state machines, neuro-symbolic checks, and explicit escape paths. In our forestry evaluations, we  also tried to pair a ~30-token glossary snippets with strict unit and number guards stopped cross-boundary leakage and handled missing or estimated records safely and we observed a **Context Budgeting & Guardian Attention Trade-Off:** . There is a clear boundary between model size and prompt load for the orthogonal auditor (*Socrates*). On a 4B model, adding domain glossaries directly into *Socrates*' prompt diluted its attention across the source, summary, and title—yet the state machine stayed fail-safe, halting cleanly via `DISTRESS_PLAN_B` after two rounds rather than approving by compliance. Practically, 4B auditors perform best with zero extra glossary tokens (relying on deterministic Python guards for strict domain codes), while larger local models (8B–14B) can absorb richer reference definitions directly.
+
 
 ### Future Work
 1. **Automated Model-to-Code Generation:** Generating Python `WonderfulAgentStateMachine` skeletons directly from visual UML/Mermaid state diagrams.
