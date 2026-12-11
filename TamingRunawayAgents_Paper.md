@@ -86,6 +86,30 @@ stateDiagram-v2
     Completed --> [*]
     DistressPlanB --> [*]
 ```
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> Ready
+
+    Ready --> ReadingFile : Batch Queue (test1..test6)
+
+    %% Path 1: Pre-LLM Deterministic Escalation (Scenario 3)
+    ReadingFile --> DistressPlanB : [test3] FAOSTAT Flag M (Data missing)
+
+    %% Path 2 & 3: Active Agora Execution
+    ReadingFile --> AgoraActive : [test1, test2, test4..test6] Surgical Context (~30 tokens)
+
+    %% Single-Round Convergence (Scenarios 2, 4, 5, 6)
+    AgoraActive --> Completed : [test2, test4..test6] Socrates Approved (Round 1)
+
+    %% Maieutic Recovery Loop (Scenario 1)
+    AgoraActive --> MaieuticGuidance : [test1] SocratesAlert: Invented numbers ['6']
+    MaieuticGuidance --> Reconciling : [test1] Guidance injected (Round 2)
+    Reconciling --> Completed : [test1] Leaked '6' purged & Approved (Round 2)
+
+    Completed --> [*]
+    DistressPlanB --> [*]
+```
 
 ---
 
