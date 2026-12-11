@@ -127,7 +127,7 @@ To evaluate whether decoupling agent roles eliminates self-confirmation bias wit
 
 Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] 
 
-### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with added context
+### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with Added Context
 
 To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). 
 
@@ -136,6 +136,7 @@ To evaluate the architecture on technical statistical reporting without exhausti
 > * **`Flag: E` (Estimated value):** A figure calculated or estimated by FAO specialists (based on secondary sources or sector models) when official national reporting is incomplete. Summaries must explicitly preserve this epistemic qualifier rather than presenting the number as a raw national measurement.
 > * **`Flag: M` (Missing value):** Indicates that data are unavailable or not applicable for the given country, product, or year. Agents must report the absence of data or escalate cleanly (`DistressPlanB`) without extrapolating trends.
 
+Every observation in FAOSTAT carries a standardized **SDMX Observation Status Flag** indicating its provenance and reliability. The state machine enforces specific governance rules depending on the flag detected:
 
 We considered six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
 | Test Scenario & Statistical Artifact | Region B Guard & Governance Action | Rounds Taken | Final Terminal State | Verified Deliverable / Audit Outcome |
@@ -203,6 +204,15 @@ stateDiagram-v2
 ```
 
 *Figure 2: Runtime execution trace (`agent_trace.mmd`) generated during the FAOSTAT governance evaluation on `google/gemma-4-e4b`. Deterministic pre-LLM guards isolate missing-data artifacts (`test3`) before inference, while Region B's neuro-symbolic guard intercepts cross-boundary numerical leakage (`test1`) and enforces convergence within the bounded two-round budget.*
+
+
+| Flag | Official Label | Statistical Meaning | Agent Governance Rule |
+| :---: | :--- | :--- | :--- |
+| **`A`** | **Official figure** | Reported and validated directly by national statistical authorities (or mandated international agencies). | Report as an established official measurement (`Completed`). |
+| **`E`** | **Estimated value** | Calculated or estimated by FAO specialists using secondary sources or sector models when national data are incomplete. | **Mandatory qualifier:** Must explicitly state *"estimate"* / *"estimation"* in summaries (`Region B` guard). |
+| **`I`** | **Imputed value** | Reconstructed via automated statistical imputation (e.g., carry-forward or interpolation). | Preserve epistemic nuance; flag as an imputed figure rather than raw survey data. |
+| **`M`** | **Missing value** | Data are unavailable or not applicable for the requested country, item, or year. | **No extrapolation:** Halt via `[else]` guard (`DistressPlanB`) or report unavailability without inventing trends. |
+| **`X`** | **External source** | Figure sourced from external international organizations lacking native SDMX quality flags. | Attribute to external partner data without claiming official national validation. |
 
 ---
 
