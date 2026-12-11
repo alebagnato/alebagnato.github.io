@@ -232,7 +232,11 @@ stateDiagram-v2
 ```
 
 *Figure 2: Runtime execution trace (`agent_trace.mmd`) generated during the FAOSTAT governance evaluation on `google/gemma-4-e4b`. Deterministic pre-LLM guards isolate missing-data artifacts (`test3`) before inference, while Region B's neuro-symbolic guard intercepts cross-boundary numerical leakage (`test1`) and enforces convergence within the bounded two-round budget.*
+--
 
+## SDMX / FAOSTAT Statistical Reliability Flags
+
+Every observation in FAOSTAT carries a standardized **SDMX Observation Status Flag** indicating its provenance and reliability. The state machine enforces specific governance rules depending on the flag detected:
 
 | Flag | Official Label | Statistical Meaning | Agent Governance Rule |
 | :---: | :--- | :--- | :--- |
