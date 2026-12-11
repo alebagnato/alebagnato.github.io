@@ -125,11 +125,19 @@ To evaluate whether decoupling agent roles eliminates self-confirmation bias wit
 * **5. Species & Product Hallucination Interception (`test6_contradiction.txt`):** On Round 1, `N₂` over-specialized *coniferous* into *"Pine"*, assumed *"Hardwood"*, and hallucinated *"Sawdust Trends"* instead of *sawnwood*. *Socrates* caught all three drifts and guided `N₂` to an exact, contrast-preserving title on Round 2 (*"Coniferous Gains, Non-Coniferous Losses in Exports"*).
 
 
-Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] w 
+Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] 
 
 ### 5.4 Domain-Specific Case Study: Official FAOSTAT Forestry Data Governance with added context
 
-To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). Across six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
+To evaluate the architecture on technical statistical reporting without exhausting the 4B model's context window with the full 40-page UNECE/FAO *Joint Forest Sector Questionnaire* (JFSQ) manual, we implemented **surgical dynamic context injection** (~30 tokens per snippet) coupled with a domain-agnostic neuro-symbolic guard in **Region B** (*Socrates*). 
+
+> **Statistical Reliability Flags (SDMX / FAOSTAT Standard):**  
+> In FAOSTAT, every observation carries a standardized SDMX status flag indicating its provenance and reliability:
+> * **`Flag: E` (Estimated value):** A figure calculated or estimated by FAO specialists (based on secondary sources or sector models) when official national reporting is incomplete. Summaries must explicitly preserve this epistemic qualifier rather than presenting the number as a raw national measurement.
+> * **`Flag: M` (Missing value):** Indicates that data are unavailable or not applicable for the given country, product, or year. Agents must report the absence of data or escalate cleanly (`DistressPlanB`) without extrapolating trends.
+
+
+We considered six progressive test artifacts covering wood products (*sawnwood*, *sawlogs*, *wood pellets*) and statistical reliability flags (`Flag: E`, `Flag: M`), the state machine demonstrated three distinct governance behaviors:
 | Test Scenario & Statistical Artifact | Region B Guard & Governance Action | Rounds Taken | Final Terminal State | Verified Deliverable / Audit Outcome |
 | :--- | :--- | :---: | :---: | :--- |
 | **1. Definition-Number Leakage**<br>(`test1_simple.txt`: *Sawn softwood fell by 8% in 2023*) | Round 1 leaked `'6'` from injected JFSQ definition (`> 6 mm thick`); *Socrates* flagged `Invented numbers ['6']` and triggered `MaieuticGuidance` | 2<br>(`MaieuticGuidance`) | `Completed` | Leaked number purged; 6-word title + accurate 21-word French summary saved |
