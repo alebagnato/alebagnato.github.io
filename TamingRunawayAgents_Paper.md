@@ -126,6 +126,7 @@ To evaluate whether decoupling agent roles eliminates self-confirmation bias wit
 
 
 Test files produced on the basis of UNECE/FAO Joint Forest Sector Questionnaire (JFSQ) manual (UNECE et al., 2021), the official FAOSTAT Forestry statistical domain (FAO, 2026) and  UNECE/FAO market bulletins (UNECE & FAO, 2024) [10][11][12] 
+
 #### Execution Trace Visualization (`agent_trace.mmd`)
 
 Figure 2 illustrates the runtime execution paths recorded by `orthogonal_agora_machine.py` across the six zero-context FAOSTAT artifacts (`test1`–`test6`). Single-round approvals (`test2`, `test3`) exit directly after *Socrates*' initial audit, whereas semantic, causal, or terminological drifts (`test1`, `test4`, `test5`, `test6`) enter `RECONCILING` and converge cleanly on Round 2.
